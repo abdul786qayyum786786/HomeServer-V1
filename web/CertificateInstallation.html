@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeServer — User Management</title>
+  <style>
+:root {
+    color-scheme: dark;
+    --background: #080f1e;
+    --surface: #101c30;
+    --surface-raised: #162640;
+    --text: #e8eef8;
+    --muted: #9aabc3;
+    --border: #2b405f;
+    --primary: #2878ff;
+    --primary-hover: #4995ff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 40px 20px;
+    background:
+        radial-gradient(circle at top left, rgba(40,120,255,.12), transparent 38%),
+        var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.header {
+    text-align: center;
+    padding: 35px 25px;
+    margin-bottom: 30px;
+    background: linear-gradient(120deg, #101c30, #142b4b);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.header h1 {
+    margin: 0 0 12px;
+    color: #f8fafc;
+    font-size: 30px;
+}
+
+.header p {
+    max-width: 650px;
+    margin: 0 auto;
+    color: var(--muted);
+}
+
+.section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 22px;
+}
+
+.section h2 {
+    margin-top: 0;
+    margin-bottom: 18px;
+    color: #f8fafc;
+    font-size: 21px;
+}
+
+.step {
+    margin: 12px 0;
+    color: #c2d2e8;
+}
+
+.step strong {
+    color: #f8fafc;
+}
+
+.path {
+    margin: 15px 0;
+    padding: 14px 16px;
+    background: #0b1729;
+    border: 1px solid #294667;
+    border-left: 3px solid #38bdf8;
+    border-radius: 6px;
+    color: #bae6fd;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.download {
+    display: inline-block;
+    margin: 8px 0 18px;
+    padding: 11px 20px;
+    background: var(--primary);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    transition: background .2s, transform .2s;
+}
+
+.download:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.download:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.note {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: #142b4b;
+    border: 1px solid #28558c;
+    border-radius: 8px;
+    color: #bfdbfe;
+    font-size: 14px;
+}
+
+.warning {
+    background: #352819;
+    border: 1px solid #795321;
+    color: #fcd9a5;
+}
+
+.section ul {
+    padding-left: 22px;
+    color: #c2d2e8;
+}
+
+.section li {
+    margin-bottom: 8px;
+}
+
+.security {
+    background: #29251d;
+    border: 1px solid #70552a;
+}
+
+.security h2 {
+    color: #fbbf24;
+}
+
+.security p {
+    color: #e7e5e4;
+}
+
+.footer {
+    text-align: center;
+    padding: 20px 10px;
+    color: #71839e;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 18px 12px;
+    }
+
+    .header {
+        padding: 25px 18px;
+    }
+
+    .header h1 {
+        font-size: 24px;
+    }
+
+    .section {
+        padding: 20px;
+    }
+
+    .download {
+        display: block;
+        text-align: center;
+    }
+}
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>User Management</h1>
+    <button type="button" onclick="window.location.href='/Services.html'">
+      ← Back to Services
+    </button>
+  </header>
+
+  <main>
+    <div class="topbar">
+        <p id="signedIn">Checking administrator session…</p>
+        <div>
+            <button id="refreshButton" class="secondary" type="button">Refresh list</button>
+        </div>
+    </div>
+
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Create account</h2>
+        <p class="subtext">The password must contain at least 12 characters.</p>
+        <form id="createForm">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" maxlength="64" autocomplete="off" required>
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+
+          <label for="role">Role</label>
+          <select id="role" name="role" required>
+            <option value="Standard User">Standard User</option>
+            <option value="Read-Only User">Read-Only User</option>
+            <option value="Administrator">Administrator</option>
+          </select>
+
+          <div class="form-actions">
+            <button id="createButton" type="submit">Create account</button>
+          </div>
+        </form>
+        <p class="footnote">Choose Administrator only for people who should manage accounts and server access.</p>
+      </section>
+
+      <section class="card">
+        <h2>Existing accounts</h2>
+        <p class="subtext">Review account roles and enable or disable access.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr><td colspan="4" class="empty">Loading accounts…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">The server will prevent removing or disabling the last active administrator.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const notice = document.getElementById("notice");
+    const usersBody = document.getElementById("usersBody");
+    let currentUsername = "";
+
+    function showNotice(message, kind = "success") {
+      notice.textContent = message;
+      notice.className = "notice show " + kind;
+    }
+
+    function clearNotice() {
+      notice.textContent = "";
+      notice.className = "notice";
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+
+      if (response.status === 401) {
+        window.location.href = "/login.html";
+        throw new Error("Your session has expired. Please sign in again.");
+      }
+      if (response.status === 403) {
+        window.location.href = "/Services.html";
+        throw new Error("Administrator permission is required.");
+      }
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "The request could not be completed.");
+      }
+      return data;
+    }
+
+    function makeCell(text) {
+      const td = document.createElement("td");
+      td.textContent = text == null ? "" : String(text);
+      return td;
+    }
+
+    function makeButton(text, className, onClick) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = text;
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    async function changeActive(username, active) {
+      const action = active ? "activate" : "deactivate";
+      if (!confirm(`Are you sure you want to ${action} "${username}"?`)) return;
+      try {
+        const result = await api("/api/users/activate", {
+          method: "POST",
+          body: JSON.stringify({ username, active })
+        });
+        showNotice(result.message || "Account status updated.");
+        await loadUsers();
+      } catch (error) {
+        showNotice(error.message, "error");
+      }
+    }
+
+    async function deleteAccount(username) {
+      if (!confirm(`Delete the account "${username}"? This action cannot be undone from this page.`)) return;
+      try {
+        const result = await api("/api/users/delete", {
+          method: "POST",
+          body: JSON.stringify({ username })
+        });
+        showNotice(result.message || "Account deleted.");
+        await loadUsers();
+      } catch (error) {
+        showNotice(error.message, "error");
+      }
+    }
+
+    async function loadUsers() {
+      usersBody.replaceChildren();
+      const loading = document.createElement("tr");
+      const loadingCell = document.createElement("td");
+      loadingCell.colSpan = 4;
+      loadingCell.className = "empty";
+      loadingCell.textContent = "Loading accounts…";
+      loading.appendChild(loadingCell);
+      usersBody.appendChild(loading);
+
+      try {
+        const data = await api("/api/users");
+        const users = Array.isArray(data.users) ? data.users : [];
+        usersBody.replaceChildren();
+
+        if (!users.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 4;
+          cell.className = "empty";
+          cell.textContent = "No accounts found.";
+          row.appendChild(cell);
+          usersBody.appendChild(row);
+          return;
+        }
+
+        for (const user of users) {
+          const row = document.createElement("tr");
+          const username = String(user.username || "");
+          const role = String(user.role || "");
+          const isActive = user.is_active === 1 || user.is_active === true;
+
+          row.appendChild(makeCell(username));
+          row.appendChild(makeCell(role));
+
+          const statusCell = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "status " + (isActive ? "active" : "inactive");
+          badge.textContent = isActive ? "Active" : "Inactive";
+          statusCell.appendChild(badge);
+          row.appendChild(statusCell);
+
+          const actionsCell = document.createElement("td");
+          const actions = document.createElement("div");
+          actions.className = "actions";
+
+          if (username === currentUsername) {
+            const selfLabel = document.createElement("span");
+            selfLabel.className = "footnote";
+            selfLabel.textContent = "Current account";
+            actions.appendChild(selfLabel);
+          } else {
+            actions.appendChild(makeButton(
+              isActive ? "Deactivate" : "Activate",
+              "small secondary",
+              () => changeActive(username, !isActive)
+            ));
+            actions.appendChild(makeButton(
+              "Delete",
+              "small danger",
+              () => deleteAccount(username)
+            ));
+          }
+
+          actionsCell.appendChild(actions);
+          row.appendChild(actionsCell);
+          usersBody.appendChild(row);
+        }
+      } catch (error) {
+        usersBody.replaceChildren();
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 4;
+        cell.className = "empty";
+        cell.textContent = error.message;
+        row.appendChild(cell);
+        usersBody.appendChild(row);
+      }
+    }
+
+    document.getElementById("createForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearNotice();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("role").value;
+      const button = document.getElementById("createButton");
+
+      if (password.length < 12) {
+        showNotice("Password must contain at least 12 characters.", "error");
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        const result = await api("/api/users", {
+          method: "POST",
+          body: JSON.stringify({ username, password, role })
+        });
+        document.getElementById("createForm").reset();
+        showNotice(result.message || "Account created successfully.");
+        await loadUsers();
+      } catch (error) {
+        showNotice(error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("refreshButton").addEventListener("click", async () => {
+      clearNotice();
+      await loadUsers();
+    });
+
+    async function startPage() {
+      try {
+        const data = await api("/api/me");
+        if (!data.logged_in || !data.user) {
+          window.location.href = "/login.html";
+          return;
+        }
+        if (data.user.role !== "Administrator") {
+          window.location.href = "/Services.html";
+          return;
+        }
+        currentUsername = data.user.username;
+        document.getElementById("signedIn").textContent =
+          `Signed in as: ${currentUsername} (${data.user.role})`;
+        await loadUsers();
+      } catch (error) {
+        showNotice(error.message, "error");
+      }
+    }
+
+    startPage();
+  </script>
+</body>
+</html>

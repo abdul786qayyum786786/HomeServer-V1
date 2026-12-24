@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HomeServer V6 | Sign In</title>
+
+    <style>
+    :root {
+        color-scheme: dark;
+        --background: #080f1e;
+        --surface: #101c30;
+        --surface-raised: #162640;
+        --text: #e8eef8;
+        --muted: #9aabc3;
+        --border: #2b405f;
+        --primary: #2878ff;
+        --primary-hover: #4995ff;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html {
+        min-height: 100%;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: var(--text);
+        background:
+            radial-gradient(ellipse at 85% 10%, #173b7630 0, transparent 38%),
+            radial-gradient(ellipse at 5% 75%, #102b5120 0, transparent 40%),
+            var(--background);
+    }
+
+    .topbar {
+        min-height: 78px;
+        padding: 17px 5%;
+        background: linear-gradient(110deg, #101d33, #0b1528);
+        border-bottom: 1px solid #29446b;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -.7px;
+    }
+
+    .brand-icon {
+        font-size: 32px;
+        color: #83b6ff;
+    }
+
+    .brand span {
+        color: #59b8ff;
+    }
+
+    .topbar-note {
+        color: #a9bad4;
+        font-size: 13px;
+    }
+
+    .main {
+        flex: 1;
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 45px 7%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 460px);
+        align-items: center;
+        gap: clamp(35px, 6vw, 85px);
+    }
+
+    .intro {
+        max-width: 570px;
+    }
+
+    .illustration {
+        width: 100px;
+        height: 100px;
+        border-radius: 24px;
+        background: linear-gradient(145deg, #2878ff, #164c83);
+        color: white;
+        display: grid;
+        place-items: center;
+        font-size: 50px;
+        box-shadow: 0 15px 35px #00000040;
+        margin-bottom: 26px;
+    }
+
+    .intro h1 {
+        font-size: clamp(36px, 4vw, 54px);
+        line-height: 1.12;
+        letter-spacing: -1.5px;
+        margin: 0 0 18px;
+    }
+
+    .intro h1 span {
+        color: #63a6ff;
+    }
+
+    .intro > p {
+        color: #a9bad4;
+        font-size: 17px;
+        line-height: 1.75;
+        max-width: 470px;
+    }
+
+    .features {
+        list-style: none;
+        padding: 0;
+        margin: 32px 0 0;
+    }
+
+    .features li {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 16px 0;
+        font-size: 15px;
+        color: #d0dced;
+    }
+
+    .feature-icon {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        background: #162e4d;
+        border: 1px solid #294a72;
+        color: #83b6ff;
+        font-size: 19px;
+    }
+
+    .login-card {
+        width: 100%;
+        padding: 36px;
+        border: 1px solid #304766;
+        border-radius: 20px;
+        background: linear-gradient(145deg, #162640, #101c30);
+        box-shadow: 0 22px 65px #00000040;
+    }
+
+    .avatar {
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        background: #1b3b63;
+        border: 1px solid #315d91;
+        color: #83b6ff;
+        display: grid;
+        place-items: center;
+        font-size: 31px;
+        margin: 0 auto 18px;
+    }
+
+    .login-card h2 {
+        text-align: center;
+        font-size: 28px;
+        margin: 0 0 9px;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 28px;
+        line-height: 1.6;
+    }
+
+    .field {
+        margin-bottom: 19px;
+    }
+
+    .field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 8px;
+        color: #dce7f5;
+    }
+
+    .input-wrap {
+        display: flex;
+        align-items: center;
+        border: 1px solid #354d6d;
+        border-radius: 10px;
+        background: #0b172a;
+        padding: 0 13px;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .input-wrap:focus-within {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px #2878ff25;
+    }
+
+    .input-icon {
+        color: #83a0c2;
+        font-size: 18px;
+        margin-right: 10px;
+    }
+
+    .input-wrap input {
+        width: 100%;
+        min-width: 0;
+        height: 49px;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 14px;
+    }
+
+    .input-wrap input::placeholder {
+        color: #7489a5;
+    }
+
+    .input-wrap input:focus {
+        outline: none;
+    }
+
+    .toggle-password {
+        border: 0;
+        background: transparent;
+        color: #83b6ff;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 650;
+        padding: 8px 0 8px 8px;
+    }
+
+    .toggle-password:hover {
+        color: #b4d4ff;
+    }
+
+    .login-button {
+        width: 100%;
+        min-height: 50px;
+        margin-top: 5px;
+        border: 1px solid #438aff;
+        border-radius: 10px;
+        background: linear-gradient(100deg, #2878ff, #1856c7);
+        color: white;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .login-button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px #2878ff40;
+        background: linear-gradient(100deg, #4995ff, #2878e8);
+    }
+
+    .login-button:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
+    .local-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        margin-top: 24px;
+        padding: 14px;
+        border-radius: 10px;
+        background: #0b192c;
+        border: 1px solid #263f60;
+        color: #a9bad4;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .notice-icon {
+        color: #83b6ff;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .footer {
+        min-height: 62px;
+        padding: 17px 5%;
+        background: #0b1528;
+        border-top: 1px solid #29446b;
+        color: #9aabc3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        font-size: 12px;
+    }
+
+    .status {
+        color: #48d597;
+        margin-right: 7px;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+        outline: 3px solid #79adff;
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 900px) {
+        .main {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            gap: 35px;
+            padding: 40px 20px;
+        }
+
+        .intro {
+            max-width: 550px;
+            text-align: center;
+        }
+
+        .illustration {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .intro > p {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 5px 15px;
+            text-align: left;
+        }
+
+        .login-card {
+            max-width: 460px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .topbar {
+            padding: 15px 18px;
+        }
+
+        .brand {
+            font-size: 22px;
+        }
+
+        .brand-icon {
+            font-size: 27px;
+        }
+
+        .topbar-note {
+            display: none;
+        }
+
+        .main {
+            padding: 30px 14px;
+        }
+
+        .login-card {
+            padding: 26px 20px;
+        }
+
+        .features {
+            grid-template-columns: 1fr;
+        }
+
+        .footer {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition: none !important;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">⌂</div>
+        <div>HomeServer <span>V6</span></div>
+    </div>
+
+    <div class="topbar-note">
+        Secure &nbsp; · &nbsp; Private &nbsp; · &nbsp; Your Home
+    </div>
+</header>
+
+<main class="main">
+
+    <section class="intro">
+        <div class="illustration">⌂</div>
+
+        <h1>Your Home.<br>Your Files. <span>Your Control.</span></h1>
+
+        <p>
+            A private file server designed for your home network.
+            Manage users and access your files from your browser.
+        </p>
+
+        <ul class="features">
+            <li>
+                <span class="feature-icon">♙</span>
+                Secure Account Access
+            </li>
+            <li>
+                <span class="feature-icon">♧</span>
+                User Management
+            </li>
+            <li>
+                <span class="feature-icon">S</span>
+                Shared Folder Access
+            </li>
+            <li>
+                <span class="feature-icon">⌂</span>
+                Independent Home Server
+            </li>
+        </ul>
+    </section>
+
+    <section class="login-card">
+        <div class="avatar">♙</div>
+
+        <h2>Welcome Back</h2>
+
+        <p class="subtitle">
+            Sign in to access your HomeServer account.
+        </p>
+
+        <form id="loginForm">
+
+            <div class="field">
+                <label for="username">Username</label>
+
+                <div class="input-wrap">
+                    <span class="input-icon">♙</span>
+                    <input
+                        id="username"
+                        name="username"
+                        type="text"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+
+                <div class="input-wrap">
+                    <span class="input-icon">▣</span>
+
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        class="toggle-password"
+                        id="togglePassword"
+                        type="button"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                    >Show</button>
+                </div>
+            </div>
+
+
+
+            <button class="login-button" type="submit">
+                Log In →
+            </button>
+
+        </form>
+
+        <div class="local-notice">
+            <span class="notice-icon">ⓘ</span>
+            <span>
+                HomeServer is designed for local network use.
+                This page does not require an internet connection.
+            </span>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div>
+        <span class="status">●</span>
+        HomeServer V6 &nbsp; | &nbsp; Local Network
+    </div>
+
+    <div>Version 6.0.0 · Development</div>
+</footer>
+
+<script>
+    const passwordInput = document.getElementById("password");
+    const toggleButton = document.getElementById("togglePassword");
+
+    toggleButton.addEventListener("click", function () {
+        const showing = passwordInput.type === "text";
+
+        passwordInput.type = showing ? "password" : "text";
+        toggleButton.textContent = showing ? "Show" : "Hide";
+        toggleButton.setAttribute("aria-pressed", String(!showing));
+        toggleButton.setAttribute(
+            "aria-label",
+            showing ? "Show password" : "Hide password"
+        );
+    });
+
+
+document.getElementById("loginForm").addEventListener(
+    "submit",
+    async function (event) {
+        event.preventDefault();
+
+        const username = document.getElementById("username").value.trim();
+        const password = passwordInput.value;
+        const loginButton = document.querySelector(".login-button");
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Signing in...";
+
+        try {
+            const response = await fetch("/api/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                alert(result.error || "Login failed.");
+                return;
+            }
+
+            window.location.href = "/Services.html";
+
+        } catch (error) {
+            alert(
+                "Could not contact HomeServer.\n" +
+                "Check that the server is running and try again."
+            );
+        } finally {
+            loginButton.disabled = false;
+            loginButton.textContent = "Log In";
+        }
+    }
+);
+
+
+</script>
+
+</body>
+</html>

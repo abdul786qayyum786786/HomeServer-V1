@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HTTPS Certificate Installation</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 35px 25px;
+            margin-bottom: 30px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+        }
+
+        .header h1 {
+            margin: 0 0 12px;
+            color: #f8fafc;
+            font-size: 30px;
+        }
+
+        .header p {
+            max-width: 650px;
+            margin: 0 auto;
+            color: #94a3b8;
+        }
+
+        .section {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            margin-bottom: 18px;
+            color: #f8fafc;
+            font-size: 21px;
+        }
+
+        .step {
+            margin: 12px 0;
+            color: #cbd5e1;
+        }
+
+        .step strong {
+            color: #f8fafc;
+        }
+
+        .path {
+            margin: 15px 0;
+            padding: 14px 16px;
+            background: #0f172a;
+            border-left: 3px solid #38bdf8;
+            border-radius: 6px;
+            color: #bae6fd;
+            font-size: 14px;
+        }
+
+        .download {
+            display: inline-block;
+            margin: 8px 0 18px;
+            padding: 11px 20px;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .download:hover {
+            background: #1d4ed8;
+        }
+
+        .note {
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: #172554;
+            border: 1px solid #1e40af;
+            border-radius: 8px;
+            color: #bfdbfe;
+            font-size: 14px;
+        }
+
+        .warning {
+            background: #451a03;
+            border: 1px solid #92400e;
+            color: #fed7aa;
+        }
+
+        .section ul {
+            padding-left: 22px;
+            color: #cbd5e1;
+        }
+
+        .section li {
+            margin-bottom: 8px;
+        }
+
+        .security {
+            background: #292524;
+            border: 1px solid #78350f;
+        }
+
+        .security h2 {
+            color: #fbbf24;
+        }
+
+        .security p {
+            color: #e7e5e4;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 10px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 25px 18px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .download {
+                display: block;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <h1>Secure Connection Setup</h1>
+
+        <p>
+            Install the Computer Root CA certificate on your device
+            to establish trusted HTTPS connections with our local servers.
+        </p>
+    </header>
+
+
+    <!-- WINDOWS -->
+
+    <section class="section">
+
+        <h2>1. Windows 10 / Windows 11</h2>
+
+        <p class="step">
+            <strong>Step 1:</strong> Download the Windows certificate.
+        </p>
+
+        <a class="download" href="/download/rootCA.cer" download>
+            Download Windows Certificate
+        </a>
+
+        <p class="step">
+            <strong>Step 2:</strong> Open the downloaded
+            <strong>rootCA.cer</strong> file.
+        </p>
+
+        <p class="step">
+            <strong>Step 3:</strong> Click Install Certificate.
+        </p>
+
+        <p class="step">
+            <strong>Step 4:</strong> Select Current User.
+        </p>
+
+        <p class="step">
+            <strong>Step 5:</strong> Select Place all certificates
+            in the following store.
+        </p>
+
+        <div class="path">
+            Browse → Trusted Root Certification Authorities
+        </div>
+
+        <p class="step">
+            <strong>Step 6:</strong> Click Next, then Finish.
+        </p>
+
+        <div class="note">
+            Confirm the security prompt only after verifying
+            the certificate fingerprint with your administrator.
+        </div>
+
+    </section>
+
+
+    <!-- ANDROID -->
+
+    <section class="section">
+
+        <h2>2. Android</h2>
+
+        <p class="step">
+            <strong>Step 1:</strong> Download the Android certificate.
+        </p>
+
+        <a class="download" href="/download/rootCA.crt" download>
+            Download Android Certificate
+        </a>
+
+        <p class="step">
+            <strong>Step 2:</strong> Open your phone Settings.
+        </p>
+
+        <p class="step">
+            <strong>Step 3:</strong> Find the certificate installation option.
+        </p>
+
+        <div class="path">
+            Settings → Security & Privacy
+            → More Security Settings
+            → Encryption & Credentials
+            → Install a Certificate
+            → CA Certificate
+        </div>
+
+        <p class="step">
+            <strong>Step 4:</strong> Select the downloaded
+            <strong>rootCA.crt</strong> file.
+        </p>
+
+        <p class="step">
+            <strong>Step 5:</strong> Follow the instructions to install it.
+        </p>
+
+        <p class="step">
+            Your phone may request your screen lock PIN or password.
+        </p>
+
+        <div class="note warning">
+            Android menu names vary by manufacturer and version.
+            Some Android applications do not trust user-installed
+            certificates by default, even after installation.
+        </div>
+
+    </section>
+
+
+    <!-- IOS -->
+
+    <section class="section">
+
+        <h2>3. iPhone / iPad (iOS)</h2>
+
+        <p class="step">
+            <strong>Step 1:</strong> Download the iOS configuration profile.
+        </p>
+
+        <a class="download"
+           href="/download/rootCA.mobileconfig"
+           download>
+            Download iOS Certificate Profile
+        </a>
+
+        <p class="step">
+            <strong>Step 2:</strong> Open Settings.
+        </p>
+
+        <p class="step">
+            Tap Profile Downloaded, then select the downloaded
+            Root CA profile.
+        </p>
+
+        <p class="step">
+            <strong>Step 3:</strong> Tap Install.
+        </p>
+
+        <p class="step">
+            Follow the prompts and enter your device passcode if requested.
+        </p>
+
+        <p class="step">
+            <strong>Step 4:</strong> Enable full certificate trust.
+        </p>
+
+        <div class="path">
+            Settings → General → About
+            → Certificate Trust Settings
+        </div>
+
+        <p class="step">
+            Under Enable Full Trust for Root Certificates,
+            turn on trust for the installed Root CA.
+        </p>
+
+        <p class="step">
+            Confirm the prompt.
+        </p>
+
+    </section>
+
+
+    <!-- AFTER INSTALLATION -->
+
+    <section class="section">
+
+        <h2>4. After Installation</h2>
+
+        <ul>
+            <li>Close and reopen your browser.</li>
+
+            <li>
+                Visit the HTTPS address provided by your administrator.
+            </li>
+
+            <li>
+                Confirm that the browser shows a secure connection.
+            </li>
+        </ul>
+
+    </section>
+
+
+    <!-- SECURITY -->
+
+    <section class="section security">
+
+        <h2>Important Security Notice</h2>
+
+        <p>
+            A Root CA certificate can authorize trusted certificates
+            for local HTTPS servers. Only install it if you trust
+            the computer administrator who provided it.
+        </p>
+
+        <p>
+            Always verify the Root CA SHA-256 fingerprint through
+            an independent trusted channel before installation.
+        </p>
+
+        <p>
+            <strong>
+                Never distribute or install the Root CA private key.
+            </strong>
+            Only the public Root CA certificate should be shared.
+        </p>
+
+    </section>
+
+
+    <footer class="footer">
+        HTTPS Certificate Manager
+    </footer>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeServer — User Management</title>
+  <style>
+:root {
+    color-scheme: dark;
+    --background: #080f1e;
+    --surface: #101c30;
+    --surface-raised: #162640;
+    --text: #e8eef8;
+    --muted: #9aabc3;
+    --border: #2b405f;
+    --primary: #2878ff;
+    --primary-hover: #4995ff;
+    --green: #34d399;
+    --red: #f87171;
+    --amber: #fbbf24;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top left, rgba(40,120,255,.12), transparent 38%),
+        var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.5;
+}
+
+header {
+    background: linear-gradient(120deg, #101c30, #142b4b);
+    border-bottom: 1px solid var(--border);
+    padding: 22px max(22px, calc((100% - 1100px) / 2));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    letter-spacing: -.4px;
+}
+
+main {
+    width: min(1100px, calc(100% - 32px));
+    margin: 28px auto 48px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.topbar p {
+    margin: 0;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.topbar > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(270px, .8fr) minmax(0, 1.5fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.card {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.18);
+}
+
+h2 {
+    margin: 0 0 7px;
+    font-size: 1.25rem;
+    letter-spacing: -.3px;
+}
+
+.subtext {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: .94rem;
+}
+
+label {
+    display: block;
+    color: var(--text);
+    font-weight: 650;
+    font-size: .92rem;
+    margin: 16px 0 7px;
+}
+
+input,
+select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #0b1729;
+    color: var(--text);
+    font: inherit;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+input:focus,
+select:focus,
+button:focus-visible,
+a:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(40,120,255,.2);
+}
+
+button,
+.button-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 9px 15px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s, transform .2s, box-shadow .2s;
+}
+
+button:hover:not(:disabled),
+.button-link:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: wait;
+    transform: none;
+}
+
+.secondary {
+    background: #1b2d48;
+    color: #d6e5fb;
+    border-color: #344d70;
+}
+
+.secondary:hover:not(:disabled) {
+    background: #263e60;
+    color: white;
+}
+
+.danger {
+    background: #3b1d2a;
+    color: #fda4af;
+    border-color: #713044;
+}
+
+.danger:hover:not(:disabled) {
+    background: #572334;
+    color: white;
+}
+
+.small {
+    min-height: 35px;
+    padding: 6px 11px;
+    font-size: .88rem;
+}
+
+.form-actions {
+    margin-top: 22px;
+}
+
+.notice {
+    margin: 0 0 18px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    display: none;
+    overflow-wrap: anywhere;
+}
+
+.notice.show {
+    display: block;
+}
+
+.notice.success {
+    color: var(--green);
+    background: #102d29;
+    border: 1px solid #17634f;
+}
+
+.notice.error {
+    color: #fca5a5;
+    background: #351d29;
+    border: 1px solid #713044;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .93rem;
+}
+
+th,
+td {
+    padding: 13px 11px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+th {
+    color: #c2d2e8;
+    background: #172943;
+    font-size: .84rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:hover {
+    background: #172943;
+}
+
+.status {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status.active {
+    color: #6ee7b7;
+    background: #123b32;
+}
+
+.status.inactive {
+    color: #fbbf24;
+    background: #3b2b18;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 145px;
+}
+
+.empty {
+    padding: 24px 10px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.footnote {
+    color: var(--muted);
+    font-size: .88rem;
+    margin: 16px 0 0;
+    line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 20px 18px;
+    }
+
+    main {
+        width: min(100% - 22px, 1100px);
+        margin-top: 16px;
+    }
+
+    .card {
+        padding: 19px;
+    }
+}
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>User Management</h1>
+    <button type="button" onclick="window.location.href='/Services.html'">
+      ← Back to Services
+    </button>
+  </header>
+
+  <main>
+    <div class="topbar">
+        <p id="signedIn">Checking administrator session…</p>
+        <div>
+            <button id="refreshButton" class="secondary" type="button">Refresh list</button>
+        </div>
+    </div>
+
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Create account</h2>
+        <p class="subtext">The password must contain at least 12 characters.</p>
+        <form id="createForm">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" maxlength="64" autocomplete="off" required>
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+
+          <label for="role">Role</label>
+          <select id="role" name="role" required>
+            <option value="Standard User">Standard User</option>
+            <option value="Read-Only User">Read-Only User</option>
+            <option value="Administrator">Administrator</option>
+          </select>
+
+          <div class="form-actions">
+            <button id="createButton" type="submit">Create account</button>
+          </div>
+        </form>
+        <p class="footnote">Choose Administrator only for people who should manage accounts and server access.</p>
+      </section>
+
+      <section class="card">
+        <h2>Existing accounts</h2>
+        <p class="subtext">Review account roles and enable or disable access.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr><td colspan="4" class="empty">Loading accounts…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">The server will prevent removing or disabling the last active administrator.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const notice = document.getElementById("notice");
+    const usersBody = document.getElementById("usersBody");
+    let currentUsername = "";
+
+    function showNotice(message, kind = "success") {
+      notice.textContent = message;
+      notice.className = "notice show " + kind;
+    }
+
+    function clearNotice() {
+      notice.textContent = "";
+      notice.className = "notice";
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+
+      if (response.status === 401) {
+        window.location.href = "/login.html";
+        throw new Error("Your session has expired. Please sign in again.");
+      }
+      if (response.status === 403) {
+        window.location.href = "/Services.html";
+        throw new Error("Administrator permission is required.");
+      }
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "The request could not be completed.");
+      }
+      return data;
+    }
+
+    function makeCell(text) {
+      const td = document.createElement("td");
+      td.textContent = text == null ? "" : String(text);
+      return td;
+    }
+
+    function makeButton(text, className, onClick) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = text;
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    async function changeActive(username, active) {
+      const action = active ? "activate" : "deactivate";
+      if (!confirm(`Are you sure you want to ${action} "${username}"?`)) return;
+      try {
+        const result = await api("/api/users/activate", {
+          method: "POST",
+          body: JSON.stringify({ username, active })
+        });
+        showNotice(result.message || "Account status updated.");
+        await loadUsers();
+      } catch (error) {
+        showNotice(error.message, "error");
+      }
+    }
+
+    async function deleteAccount(username) {
+      if (!confirm(`Delete the account "${username}"? This action cannot be undone from this page.`)) return;
+      try {
+        const result = await api("/api/users/delete", {
+          method: "POST",
+          body: JSON.stringify({ username })
+        });
+        showNotice(result.message || "Account deleted.");
+        await loadUsers();
+      } catch (error) {
+        showNotice(error.message, "error");
+      }
+    }
+
+    async function loadUsers() {
+      usersBody.replaceChildren();
+      const loading = document.createElement("tr");
+      const loadingCell = document.createElement("td");
+      loadingCell.colSpan = 4;
+      loadingCell.className = "empty";
+      loadingCell.textContent = "Loading accounts…";
+      loading.appendChild(loadingCell);
+      usersBody.appendChild(loading);
+
+      try {
+        const data = await api("/api/users");
+        const users = Array.isArray(data.users) ? data.users : [];
+        usersBody.replaceChildren();
+
+        if (!users.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 4;
+          cell.className = "empty";
+          cell.textContent = "No accounts found.";
+          row.appendChild(cell);
+          usersBody.appendChild(row);
+          return;
+        }
+
+        for (const user of users) {
+          const row = document.createElement("tr");
+          const username = String(user.username || "");
+          const role = String(user.role || "");
+          const isActive = user.is_active === 1 || user.is_active === true;
+
+          row.appendChild(makeCell(username));
+          row.appendChild(makeCell(role));
+
+          const statusCell = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "status " + (isActive ? "active" : "inactive");
+          badge.textContent = isActive ? "Active" : "Inactive";
+          statusCell.appendChild(badge);
+          row.appendChild(statusCell);
+
+          const actionsCell = document.createElement("td");
+          const actions = document.createElement("div");
+          actions.className = "actions";
+
+          if (username === currentUsername) {
+            const selfLabel = document.createElement("span");
+            selfLabel.className = "footnote";
+            selfLabel.textContent = "Current account";
+            actions.appendChild(selfLabel);
+          } else {
+            actions.appendChild(makeButton(
+              isActive ? "Deactivate" : "Activate",
+              "small secondary",
+              () => changeActive(username, !isActive)
+            ));
+            actions.appendChild(makeButton(
+              "Delete",
+              "small danger",
+              () => deleteAccount(username)
+            ));
+          }
+
+          actionsCell.appendChild(actions);
+          row.appendChild(actionsCell);
+          usersBody.appendChild(row);
+        }
+      } catch (error) {
+        usersBody.replaceChildren();
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 4;
+        cell.className = "empty";
+        cell.textContent = error.message;
+        row.appendChild(cell);
+        usersBody.appendChild(row);
+      }
+    }
+
+    document.getElementById("createForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearNotice();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("role").value;
+      const button = document.getElementById("createButton");
+
+      if (password.length < 12) {
+        showNotice("Password must contain at least 12 characters.", "error");
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        const result = await api("/api/users", {
+          method: "POST",
+          body: JSON.stringify({ username, password, role })
+        });
+        document.getElementById("createForm").reset();
+        showNotice(result.message || "Account created successfully.");
+        await loadUsers();
+      } catch (error) {
+        showNotice(error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("refreshButton").addEventListener("click", async () => {
+      clearNotice();
+      await loadUsers();
+    });
+
+    async function startPage() {
+      try {
+        const data = await api("/api/me");
+        if (!data.logged_in || !data.user) {
+          window.location.href = "/login.html";
+          return;
+        }
+        if (data.user.role !== "Administrator") {
+          window.location.href = "/Services.html";
+          return;
+        }
+        currentUsername = data.user.username;
+        document.getElementById("signedIn").textContent =
+          `Signed in as: ${currentUsername} (${data.user.role})`;
+        await loadUsers();
+      } catch (error) {
+        showNotice(error.message, "error");
+      }
+    }
+
+    startPage();
+  </script>
+</body>
+</html>

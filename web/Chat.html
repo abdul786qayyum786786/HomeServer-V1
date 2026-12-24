@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>HomeServer Chat</title>
+
+
+<style>
+    :root {
+        color-scheme: dark;
+        --background: #080f1e;
+        --surface: #101c30;
+        --surface-raised: #162640;
+        --text: #e8eef8;
+        --muted: #9aabc3;
+        --border: #2b405f;
+        --primary: #2878ff;
+        --primary-hover: #4995ff;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    body {
+        width: 100%;
+        height: var(--app-height, 100dvh);
+        min-height: 0;
+        padding:
+            max(8px, env(safe-area-inset-top))
+            max(12px, env(safe-area-inset-right))
+            max(8px, env(safe-area-inset-bottom))
+            max(12px, env(safe-area-inset-left));
+        font-family: "Segoe UI", Arial, sans-serif;
+        background:
+            radial-gradient(ellipse at 90% 0%, #173b7630 0, transparent 38%),
+            radial-gradient(ellipse at 0% 65%, #102b5120 0, transparent 40%),
+            var(--background);
+        color: var(--text);
+        line-height: 1.6;
+    }
+
+    main {
+        width: 100%;
+        max-width: 1100px;
+        height: 100%;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        gap: 8px;
+    }
+
+    .panel {
+        flex-shrink: 0;
+        padding: 18px 22px;
+        margin-bottom: 12px;
+        background: linear-gradient(145deg, var(--surface-raised), var(--surface));
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        box-shadow: 0 8px 25px #00000025;
+    }
+
+    .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    h1,
+    h2,
+    h3 {
+        line-height: 1.25;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: clamp(24px, 3vw, 30px);
+        letter-spacing: -.5px;
+    }
+
+    h2 {
+        margin: 0 0 12px;
+        font-size: 19px;
+    }
+
+    #account {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 43px;
+        padding: 10px 17px;
+        border: 1px solid #438aff;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #2878ff, #1856c7);
+        color: white;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: background 160ms ease,
+                    transform 160ms ease,
+                    box-shadow 160ms ease;
+    }
+
+    button:hover:not(:disabled) {
+        background: linear-gradient(135deg, #4995ff, #2878e8);
+        box-shadow: 0 5px 16px #2878ff40;
+        transform: translateY(-1px);
+    }
+
+    button:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible {
+        outline: 3px solid #79adff;
+        outline-offset: 3px;
+    }
+
+    #messages {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+        min-height: 0;
+        height: auto;
+        max-height: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        list-style: none;
+        padding: 12px;
+        margin: 0;
+    }
+
+    .panel:has(#messages) {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 0;
+    }
+
+    .panel:has(#chatForm) {
+        flex: 0 0 auto;
+        margin-bottom: 0;
+        padding: 12px 14px;
+    }
+
+    .panel:has(#chatForm) h2 {
+        display: none;
+    }
+
+    #chatForm {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        width: 100%;
+        margin: 0;
+    }
+
+    #chatForm textarea {
+        flex: 1 1 auto;
+        width: 0;
+        min-width: 0;
+        min-height: 48px;
+        height: 48px;
+        max-height: 120px;
+        margin: 0;
+        resize: none;
+        border-radius: 24px;
+        padding: 12px 16px;
+        line-height: 22px;
+    }
+
+    #sendButton {
+        flex: 0 0 auto;
+        min-width: 76px;
+        min-height: 48px;
+        border-radius: 24px;
+        padding: 10px 18px;
+    }
+
+    #status {
+        min-height: 0;
+        margin: 4px 4px 0;
+        font-size: 12px;
+    }
+
+    #messages li {
+        width: fit-content;
+        max-width: 80%;
+        padding: 10px 14px;
+        margin: 0;
+        border: 1px solid #2b405f;
+        border-radius: 14px;
+        overflow-wrap: anywhere;
+        list-style: none;
+    }
+
+    #messages li.my-message {
+        align-self: flex-end;
+        background: #173b70;
+        color: #eef5ff;
+        border-color: #315f9c;
+        border-bottom-right-radius: 4px;
+    }
+
+    #messages li.other-message {
+        align-self: flex-start;
+        background: #1b2b42;
+        color: var(--text);
+        border-color: #344b69;
+        border-bottom-left-radius: 4px;
+    }
+
+    #messages .meta {
+        margin-bottom: 5px;
+        color: #a9bad4;
+        font-size: 11px;
+    }
+
+    #messages .message-text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+
+    #emptyMessage {
+        margin: 8px 12px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    #emptyMessage[hidden] {
+        display: none;
+    }
+
+    textarea {
+        display: block;
+        width: 100%;
+        min-height: 65px;
+        height: 75px;
+        resize: vertical;
+        padding: 12px 14px;
+        margin: 8px 0;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text);
+        background: #0b172a;
+        border: 1px solid #354d6d;
+        border-radius: 10px;
+    }
+
+    textarea::placeholder {
+        color: #8294ae;
+    }
+
+    textarea:focus {
+        border-color: var(--primary);
+    }
+
+    #status {
+        min-height: 22px;
+        margin: 8px 0 0;
+        color: #a9c8f5;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 600px) {
+        body {
+            padding:
+                max(6px, env(safe-area-inset-top))
+                max(8px, env(safe-area-inset-right))
+                max(8px, env(safe-area-inset-bottom))
+                max(8px, env(safe-area-inset-left));
+        }
+
+        main {
+            gap: 6px;
+        }
+
+        .panel {
+            padding: 14px;
+            margin-bottom: 9px;
+            border-radius: 12px;
+        }
+
+        .topbar {
+            align-items: stretch;
+        }
+
+        .topbar button {
+            width: 100%;
+        }
+
+        #messages {
+            padding: 8px 3px;
+        }
+
+        #messages li {
+            max-width: 90%;
+        }
+
+        #chatForm {
+            gap: 8px;
+        }
+
+        #chatForm textarea {
+            min-height: 46px;
+            height: 46px;
+            max-height: 110px;
+            font-size: 16px;
+        }
+
+        #sendButton {
+            min-width: 68px;
+            min-height: 46px;
+            padding: 8px 14px;
+        }
+
+        .panel:has(#chatForm) {
+            padding: 10px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition: none !important;
+        }
+    }
+</style>
+
+</head>
+<body>
+<main>
+    <section class="panel topbar">
+        <div>
+            <h1>HomeServer Chat</h1>
+            <p id="account">Checking your session...</p>
+        </div>
+        <button id="dashboardButton" type="button">
+            Back to Dashboard
+        </button>
+    </section>
+
+    <section class="panel">
+        <h2>Messages</h2>
+        <ul id="messages" aria-live="polite"></ul>
+        <p id="emptyMessage">Loading messages...</p>
+    </section>
+
+    <section class="panel">
+        <form id="chatForm">
+            <textarea
+                id="messageInput"
+                placeholder="Type a message..."
+                aria-label="Type a message"
+                required
+            ></textarea>
+            <button id="sendButton" type="submit">Send</button>
+        </form>
+        <p id="status" role="status"></p>
+    </section>
+</main>
+
+<script>
+    // Track the visible mobile viewport when the on-screen keyboard opens.
+    function updateAppHeight() {
+        const height = window.visualViewport
+            ? window.visualViewport.height
+            : window.innerHeight;
+
+        document.documentElement.style.setProperty(
+            "--app-height",
+            height + "px"
+        );
+    }
+
+    updateAppHeight();
+    window.addEventListener("resize", updateAppHeight);
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", updateAppHeight);
+    }
+
+    const messagesList = document.getElementById("messages");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const statusElement = document.getElementById("status");
+    const messageInput = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+
+    let loadingMessages = false;
+    let currentUsername = "";
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                ...(options.body
+                    ? { "Content-Type": "application/json" }
+                    : {}),
+                ...(options.headers || {})
+            }
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (response.status === 401) {
+            window.location.replace("/login.html");
+            throw new Error("Your session has expired. Please log in again.");
+        }
+
+        if (!response.ok) {
+            throw new Error(result.error || "Request failed.");
+        }
+
+        return result;
+    }
+
+    async function checkSession() {
+        const result = await apiRequest("/api/me");
+
+        if (!result.logged_in || !result.user) {
+            window.location.replace("/login.html");
+            return false;
+        }
+
+    currentUsername = result.user.username;
+
+    document.getElementById("account").textContent =
+        "Signed in as: " + result.user.username +
+        " (" + result.user.role + ")";
+
+        return true;
+    }
+
+    function displayMessages(messages) {
+        const scrollContainer = messagesList;
+        const nearBottom =
+            scrollContainer.scrollHeight -
+            scrollContainer.scrollTop -
+            scrollContainer.clientHeight < 80;
+
+        const fragment = document.createDocumentFragment();
+
+        for (const message of messages) {
+            const item = document.createElement("li");
+
+            item.className =
+                message.sender === currentUsername
+                    ? "my-message"
+                    : "other-message";
+
+            const meta = document.createElement("div");
+            meta.className = "meta";
+            meta.textContent =
+                message.sender + " | " + message.created_at;                
+
+            const content = document.createElement("div");
+            content.className = "message-text";
+            content.textContent = message.message;
+
+            item.append(meta, content);
+            fragment.appendChild(item);
+        }
+
+        messagesList.replaceChildren(fragment);
+
+        emptyMessage.hidden = messages.length > 0;
+        emptyMessage.textContent =
+            messages.length ? "" : "No messages yet. Start the conversation!";
+
+        if (nearBottom) {
+            scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        }
+    }
+
+    async function loadMessages() {
+        if (loadingMessages) return;
+        loadingMessages = true;
+
+        try {
+            const result = await apiRequest("/api/chat/messages");
+            displayMessages(result.messages || []);
+        } catch (error) {
+            statusElement.textContent = error.message;
+        } finally {
+            loadingMessages = false;
+        }
+    }
+
+    document.getElementById("chatForm").addEventListener(
+        "submit",
+        async function (event) {
+            event.preventDefault();
+
+            const message = messageInput.value.trim();
+
+            if (!message) {
+                statusElement.textContent = "Please enter a message.";
+                return;
+            }
+
+            sendButton.disabled = true;
+            statusElement.textContent = "Sending...";
+
+            try {
+                await apiRequest("/api/chat/messages", {
+                    method: "POST",
+                    body: JSON.stringify({ message })
+                });
+
+                messageInput.value = "";
+                statusElement.textContent = "Message sent.";
+                await loadMessages();
+                messageInput.focus();
+            } catch (error) {
+                statusElement.textContent = error.message;
+            } finally {
+                sendButton.disabled = false;
+            }
+        }
+    );
+
+
+    document.getElementById("dashboardButton").addEventListener("click", () => {
+        window.location.href = "/Services.html";
+    });
+
+
+    async function startChat() {
+        try {
+            if (await checkSession()) {
+                await loadMessages();
+                setInterval(loadMessages, 3000);
+            }
+        } catch (error) {
+            statusElement.textContent = error.message;
+        }
+    }
+
+    startChat();
+</script>
+</body>
+</html>

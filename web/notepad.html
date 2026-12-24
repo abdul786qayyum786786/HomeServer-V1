@@ -1,0 +1,506 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notepad</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #0b1424;
+    color: #e8eef8;
+}
+
+header {
+    height: 64px;
+    padding: 0 24px;
+    background: #111f35;
+    border-bottom: 1px solid #29415f;
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-button {
+    background: #24466d;
+    color: #e8eef8;
+    border: 1px solid #45678d;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.header-button:hover {
+    background: #315985;
+}
+
+main {
+    width: 100%;
+    height: calc(100vh - 64px);
+    margin: 0;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.toolbar, .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+
+button, select, input {
+    background: #172942;
+    color: #e8eef8;
+    border: 1px solid #345071;
+    border-radius: 6px;
+    padding: 9px 12px;
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover {
+    background: #24466d;
+}
+
+input {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+#title {
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+}
+
+.layout aside {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.layout aside h3 {
+    margin-top: 0;
+}
+
+#notes {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: #111f35;
+    border: 1px solid #29415f;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.note-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 7px;
+}
+
+.layout section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#editor {
+    flex: 1;
+    min-height: 0;
+    padding: 22px;
+    background: #fff;
+    color: #172033;
+    border-radius: 8px;
+    outline: none;
+    line-height: 1.6;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+#editor:focus {
+    box-shadow: 0 0 0 2px #3988ff;
+}
+
+.status {
+    color: #9aabc3;
+    font-size: 13px;
+    margin-top: 10px;
+    flex-shrink: 0;
+}
+
+@media(max-width: 700px) {
+    main {
+        padding: 12px;
+    }
+
+    .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 150px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    #notes {
+        min-height: 0;
+    }
+
+    #editor {
+        padding: 15px;
+    }
+}
+
+
+/* Floating action menu */
+.fab-menu {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.fab-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.fab-actions[hidden] {
+    display: none;
+}
+
+.fab-actions button {
+    min-width: 100px;
+    padding: 11px 18px;
+    background: #1d4f85;
+    border: 1px solid #4384c5;
+    border-radius: 24px;
+    box-shadow: 0 4px 12px #0006;
+}
+
+.fab-toggle {
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border-radius: 50%;
+    background: #1976d2;
+    border: 1px solid #5aa5f5;
+    color: white;
+    font-size: 34px;
+    line-height: 1;
+    box-shadow: 0 5px 16px #0008;
+}
+
+.fab-toggle:hover {
+    background: #2589eb;
+}
+
+@media(max-width: 700px) {
+    .fab-menu {
+        right: 18px;
+        bottom: 18px;
+    }
+}
+
+</style>
+
+
+</head>
+<body>
+
+<header><span>Notepad</span><a href="/Services.html" class="header-button">Back to Services</a></header>
+
+<main>
+<div class="fab-menu">
+        <div class="fab-actions" id="fabActions" hidden>
+            <button onclick="newNote()">New</button>
+            <button onclick="saveNote()">Save</button>
+                <button onclick="deleteNote()">Delete</button>
+        </div>
+
+        <button
+            class="fab-toggle"
+            id="fabToggle"
+            onclick="toggleFabMenu()"
+            aria-label="Open note actions"
+            aria-expanded="false">
+            +
+        </button>
+    </div>
+
+    <div class="layout">
+        <aside>
+            <h3>My Notes</h3>
+            <div id="notes"></div>
+        </aside>
+
+        <section>
+            <input id="title" placeholder="Note title">
+
+            <div class="toolbar">
+                <select id="font" onchange="format('fontName', this.value)">
+                    <option value="Arial">Arial</option>
+                    <option value="Segoe UI">Segoe UI</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Courier New">Courier New</option>
+                </select>
+
+                <select onchange="format('fontSize', this.value)">
+                    <option value="3">Size 12</option>
+                    <option value="2">Size 10</option>
+                    <option value="4">Size 14</option>
+                    <option value="5">Size 18</option>
+                    <option value="6">Size 24</option>
+                    <option value="7">Size 36</option>
+                </select>
+
+                <button onclick="format('bold')"><b>B</b></button>
+                <button onclick="format('italic')"><i>I</i></button>
+                <button onclick="format('underline')"><u>U</u></button>
+                <button onclick="format('justifyLeft')">Left</button>
+                <button onclick="format('justifyCenter')">Center</button>
+                <button onclick="format('justifyRight')">Right</button>
+            </div>
+
+            <div id="editor" contenteditable="true"
+                 spellcheck="true">
+                Start writing here...
+            </div>
+
+            <div class="status" id="status">Ready</div>
+        </section>
+    </div>
+</main>
+
+<script>
+const STORAGE_KEY = "standalone_notepad_notes";
+const API_BASE = window.NOTEPAD_CONFIG?.apiBase || null;
+let currentId = null;
+
+const titleInput = document.getElementById("title");
+const editor = document.getElementById("editor");
+const statusText = document.getElementById("status");
+
+async function apiRequest(path, options = {}) {
+    const response = await fetch(`${API_BASE}${path}`, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            ...options.headers
+        }
+    });
+
+    if (!response.ok) {
+        let message = `Server error: ${response.status}`;
+
+        try {
+            const data = await response.json();
+            message = data.detail || message;
+        } catch {}
+
+        throw new Error(message);
+    }
+
+    return response.json();
+}
+
+async function getNotes() {
+    if (API_BASE) {
+        return await apiRequest("/notes");
+    }
+
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch {
+        return [];
+    }
+}
+
+function setNotes(notes) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+}
+
+async function refreshNotes() {
+    const list = document.getElementById("notes");
+    list.replaceChildren();
+
+    const notes = await getNotes();
+
+    notes.forEach(note => {
+        const button = document.createElement("button");
+        button.className = "note-item";
+        button.textContent = note.title;
+        button.onclick = () => loadNote(note.id);
+        list.appendChild(button);
+    });
+}
+
+function toggleFabMenu() {
+    const actions = document.getElementById("fabActions");
+    const toggle = document.getElementById("fabToggle");
+
+    actions.hidden = !actions.hidden;
+    toggle.textContent = actions.hidden ? "+" : "\u00D7";
+    toggle.setAttribute("aria-expanded", String(!actions.hidden));
+}
+
+function newNote() {
+    currentId = null;
+    titleInput.value = "";
+    titleInput.readOnly = false;
+    editor.innerHTML = "";
+    editor.contentEditable = "true";
+    statusText.textContent = "New note";
+    titleInput.focus();
+}
+
+async function saveNote() {
+    const title = titleInput.value.trim();
+
+    if (!title) {
+        alert("Please enter a note title.");
+        titleInput.focus();
+        return;
+    }
+
+    const content = editor.innerHTML;
+
+    try {
+        if (API_BASE) {
+            const saved = await apiRequest("/notes", {
+                method: "POST",
+                body: JSON.stringify({
+                    id: currentId,
+                    title,
+                    content
+                })
+            });
+
+            currentId = saved.id;
+        } else {
+            const notes = await getNotes();
+            const existing = notes.find(note => note.id === currentId);
+
+            const note = {
+                id: currentId || crypto.randomUUID(),
+                title,
+                content,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (existing) {
+                Object.assign(existing, note);
+            } else {
+                notes.push(note);
+                currentId = note.id;
+            }
+
+            setNotes(notes);
+        }
+
+        await refreshNotes();
+        statusText.textContent = "Saved successfully";
+    } catch (error) {
+        statusText.textContent = "Save failed";
+        alert(`Unable to save note: ${error.message}`);
+    }
+}
+
+async function loadNote(id) {
+    try {
+        const notes = await getNotes();
+        const note = notes.find(item => item.id === id);
+
+        if (!note) return;
+
+        currentId = note.id;
+        titleInput.value = note.title;
+        titleInput.readOnly = false;
+        editor.innerHTML = note.content;
+        editor.contentEditable = "true";
+        statusText.textContent = "Note loaded";
+    } catch (error) {
+        statusText.textContent = "Unable to load note";
+        alert(`Unable to load note: ${error.message}`);
+    }
+}
+
+async function deleteNote() {
+    if (!currentId) {
+        statusText.textContent = "Select a saved note first.";
+        return;
+    }
+
+    if (!confirm("Delete this note?")) return;
+
+    try {
+        if (API_BASE) {
+            await apiRequest(`/notes/${encodeURIComponent(currentId)}`, {
+                method: "DELETE"
+            });
+        } else {
+            const notes = await getNotes();
+            setNotes(notes.filter(note => note.id !== currentId));
+        }
+
+        newNote();
+        await refreshNotes();
+        statusText.textContent = "Note deleted";
+    } catch (error) {
+        statusText.textContent = "Delete failed";
+        alert(`Unable to delete note: ${error.message}`);
+    }
+}
+
+function format(command, value = null) {
+    editor.focus();
+    document.execCommand(command, false, value);
+}
+
+refreshNotes().catch(error => {
+    statusText.textContent = "Unable to load notes";
+    console.error(error);
+});
+</script>
+
+</body>
+</html>
+

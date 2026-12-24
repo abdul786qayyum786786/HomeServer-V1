@@ -1,0 +1,6 @@
+pyinstaller>=6.0,<7.0
+cryptography>=50.0.0
+fastapi
+uvicorn==0.54.0
+h11==0.16.0
+send2trash

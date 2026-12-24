@@ -1,0 +1,47 @@
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build output
+build/
+dist/
+
+# Runtime databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Private keys and certificate bundles
+*.key
+*.dpapi
+*.pfx
+*.p12
+*-key.pem
+rootCA-key.pem
+
+# Environment secrets
+.env
+.env.*
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Historical source backups (current source files are authoritative)
+*.before-*.py
+*.backup-*.py
+*.backup-*
+
+# Historical and temporary backup files
+*.bak
+*.before-*
+*.backup-*
