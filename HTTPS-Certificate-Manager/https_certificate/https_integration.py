@@ -1,4 +1,3 @@
-
 import inspect
 import os
 import ssl
@@ -6,6 +5,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import sys
+
+from config import DATA_DIR
 
 from .certificate_manager import HTTPSCertificateManager
 from .certificate_web import CertificateWeb
@@ -122,11 +123,7 @@ def enable_https(server_name, names=None, manager=None):
     """Prepare HTTPS options for FastAPI/Uvicorn."""
 
     manager = manager or HTTPSCertificateManager()
-    output_dir = (
-        Path(os.environ["LOCALAPPDATA"])
-        / "HomeServer-V6"
-        / "certs"
-    )
+    output_dir = DATA_DIR / "certs"
     cert_file, key_file = manager.create_certificate(
         server_name,
         names,
@@ -149,11 +146,7 @@ def enable_httpserver_https(
     """Enable HTTPS and the separate HTTP certificate installation service."""
 
     manager = manager or HTTPSCertificateManager()
-    output_dir = (
-        Path(os.environ["LOCALAPPDATA"])
-        / "HomeServer-V6"
-        / "certs"
-    )
+    output_dir = DATA_DIR / "certs"
     cert_file, key_file = manager.create_certificate(
         server_name,
         names,
@@ -197,4 +190,3 @@ def enable_httpserver_https(
 
 
     return cert_file, key_file
-

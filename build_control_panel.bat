@@ -1,15 +1,17 @@
-```bat
 @echo off
 setlocal
 cd /d "%~dp0"
 
-title HomeServer V6 - Latest EXE Builder
+title HomeServer V1 - Latest EXE Builder
 
 set "PYTHON=%~dp0.venv\Scripts\python.exe"
-set "OUTPUT=%~dp0..\EXE Folder\dist"
+set "BUILD_ROOT=%~dp0BuildOutput"
+set "OUTPUT=%BUILD_ROOT%\dist"
+set "WORK=%BUILD_ROOT%\build"
+set "SPEC=%BUILD_ROOT%\specs"
 
 echo ========================================
-echo   HomeServer V6 - Latest EXE Build
+echo   HomeServer V1 - Latest EXE Build
 echo ========================================
 echo.
 
@@ -62,6 +64,8 @@ if errorlevel 1 (
 )
 
 if not exist "%OUTPUT%" mkdir "%OUTPUT%"
+if not exist "%WORK%" mkdir "%WORK%"
+if not exist "%SPEC%" mkdir "%SPEC%"
 
 echo.
 echo Building latest Control Panel EXE...
@@ -71,8 +75,8 @@ echo.
 "%PYTHON%" -m PyInstaller --noconfirm --clean --onefile --windowed ^
     --name HomeServer_ControlPanel ^
     --distpath "%OUTPUT%" ^
-    --workpath "%~dp0build\HomeServer_ControlPanel" ^
-    --specpath "%~dp0build" ^
+    --workpath "%WORK%\HomeServer_ControlPanel" ^
+    --specpath "%SPEC%" ^
     --paths "%~dp0HTTPS-Certificate-Manager" ^
     --hidden-import server_fastapi ^
     --hidden-import files.transfer_service ^
@@ -90,7 +94,7 @@ echo.
     --collect-all cryptography ^
     --collect-all send2trash ^
     --add-data "%~dp0web;web" ^
-    --add-data "%~dp0HTTPS-Certificate-Manager\web;HTTPS-Certificate-Manager\web" ^
+    --add-data "%~dp0web;HTTPS-Certificate-Manager\web" ^
     control_panel.py
 
 if errorlevel 1 (
@@ -115,4 +119,3 @@ echo EXE:
 echo %OUTPUT%\HomeServer_ControlPanel.exe
 echo.
 pause
-```

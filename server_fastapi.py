@@ -819,7 +819,7 @@ def main():
     ssl_options = enable_https("TextChat", names=certificate_names)
     listening_socket = create_listening_socket()
 
-    print("HomeServer V6 is running.")
+    print("HomeServer V1 is running.")
     print(f"This PC: https://127.0.0.1:{PORT}")
     if lan_ip:
         print(f"Other LAN devices: https://{lan_ip}:{PORT}")
@@ -840,7 +840,7 @@ def main():
     try:
         server.run(sockets=[listening_socket])
     except KeyboardInterrupt:
-        print("\nHomeServer V6 stopped.")
+        print("\nHomeServer V1 stopped.")
     finally:
         listening_socket.close()
 

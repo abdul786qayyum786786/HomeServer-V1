@@ -1,4 +1,4 @@
-# HomeServer V6 — Security and Troubleshooting
+# HomeServer V1 — Security and Troubleshooting
 
 ## Security essentials
 
@@ -18,7 +18,7 @@ This project is intended for local-network use. Do not forward its ports from a 
 
 ### Protect accounts and data
 
-Use unique accounts, strong passwords, limited administrator access, and regular backups. Protect the Windows account and `%LOCALAPPDATA%\HomeServer-V6\` directory.
+Use unique accounts, strong passwords, limited administrator access, and regular backups. Protect the Windows account and `%LOCALAPPDATA%\HomeServer-V1\` directory.
 
 ## Troubleshooting
 

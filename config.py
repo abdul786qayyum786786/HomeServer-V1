@@ -1,6 +1,6 @@
-
 from pathlib import Path
 import os
+import shutil
 import sys
 
 # Application and resource directories
@@ -11,8 +11,27 @@ else:
     BASE_DIR = Path(__file__).resolve().parent
     RESOURCE_DIR = BASE_DIR
 
-# Persistent data location for both Python and EXE
-DATA_DIR = Path(os.environ["LOCALAPPDATA"]) / "HomeServer-V6"
+# Persistent data locations
+LOCAL_DATA_ROOT = Path(os.environ["LOCALAPPDATA"])
+LEGACY_DATA_DIR = LOCAL_DATA_ROOT / "HomeServer-V6"
+DATA_DIR = LOCAL_DATA_ROOT / "HomeServer-V1"
+
+
+def migrate_legacy_data():
+    """Safely copy existing V6 data to V1 without deleting the original."""
+    if DATA_DIR.exists() or not LEGACY_DATA_DIR.is_dir():
+        return
+
+    staging_dir = DATA_DIR.with_name(DATA_DIR.name + ".migrating")
+
+    if staging_dir.exists():
+        raise RuntimeError(
+            f"An incomplete migration exists at {staging_dir}. "
+            "Inspect it before retrying."
+        )
+
+    shutil.copytree(LEGACY_DATA_DIR, staging_dir)
+    os.rename(staging_dir, DATA_DIR)
 
 
 # Server settings
@@ -30,13 +49,13 @@ BACKUPS_DIR = DATA_DIR / "backups"
 DATABASE_DIR = DATA_DIR / "database"
 
 DATABASE_FILE = DATABASE_DIR / "homeserver.db"
-
-
 SHARED_STORAGE_DIR = STORAGE_DIR / "shared"
 
 
 def create_required_directories():
-    """Create the directories required by HomeServer V6."""
+    """Migrate existing data if necessary and create required directories."""
+    migrate_legacy_data()
+
     directories = [
         STORAGE_DIR,
         LOGS_DIR,
@@ -51,5 +70,5 @@ def create_required_directories():
 
 if __name__ == "__main__":
     create_required_directories()
-    print("HomeServer V6 directories created successfully.")
+    print("HomeServer V1 directories created successfully.")
     print(f"Data directory: {DATA_DIR}")

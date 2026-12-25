@@ -15,6 +15,9 @@ class CertificateWeb:
 
         self.web_dir = self.base_dir / "web"
 
+        if not self.web_dir.is_dir():
+            self.web_dir = self.base_dir.parent / "web"
+
         self.ca_dir = (
             Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
             / "HTTPS-Certificate-Manager"
@@ -32,7 +35,7 @@ class CertificateWeb:
         path = handler.path.split("?", 1)[0]
 
         # Installation page
-        if path in ("/install", "/install.html"):
+        if path in ("/", "/install", "/install.html"):
 
             file_path = self.web_dir / "install.html"
 

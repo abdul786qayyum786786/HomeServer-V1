@@ -1,14 +1,14 @@
-# HomeServer V6 — Installation and Build Guide
+# HomeServer V1 — Installation and Build Guide
 
 ## 1. Current source layout
 
 The current project root is:
 
-`D:\Projects\CompletedSoftwareProjects\PortableServer\HomeServer-V6`
+`<your-project-folder>`
 
 The source directory is:
 
-`D:\Projects\CompletedSoftwareProjects\PortableServer\HomeServer-V6\SourceCode`
+`<your-project-folder>\SourceCode`
 
 Important source files and directories include:
 
@@ -59,7 +59,7 @@ SourceCode\
 From PowerShell:
 
 ```powershell
-cd "D:\Projects\CompletedSoftwareProjects\PortableServer\HomeServer-V6\SourceCode"
+cd "<your-project-folder>\SourceCode"
 .\build_control_panel.bat
 ```
 
@@ -86,7 +86,7 @@ Do not distribute the build until these checks pass.
 
 The persistent data directory is:
 
-`%LOCALAPPDATA%\HomeServer-V6\`
+`%LOCALAPPDATA%\HomeServer-V1\`
 
 Rebuilding the EXE should not be treated as a backup operation. Preserve the runtime data directory and keep the source and rollback copies until the new packaged build has passed acceptance.
 

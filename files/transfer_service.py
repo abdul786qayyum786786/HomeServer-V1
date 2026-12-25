@@ -1,4 +1,4 @@
-"""Persistent, resumable large-file upload service for HomeServer V6."""
+"""Persistent, resumable large-file upload service for HomeServer V1."""
 
 import hashlib
 import os

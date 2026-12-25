@@ -1,4 +1,4 @@
-# HomeServer V6 — Administrator Guide
+# HomeServer V1 — Administrator Guide
 
 ## 1. Control Panel
 
@@ -47,15 +47,15 @@ Never distribute the CA private key. The installation page should expose only th
 
 The application stores persistent runtime data under the current Windows user's local application-data directory:
 
-`%LOCALAPPDATA%\HomeServer-V6\`
+`%LOCALAPPDATA%\HomeServer-V1\`
 
 The verified database location is:
 
-`%LOCALAPPDATA%\HomeServer-V6\database\homeserver.db`
+`%LOCALAPPDATA%\HomeServer-V1\database\homeserver.db`
 
 The Control Panel provides shortcuts to the data and log locations. Use those shortcuts or inspect the current `config.py` before assuming the names of additional files or folders.
 
-Back up the complete HomeServer-V6 runtime data directory while the server is stopped. Protect backups because they may contain account records, notes, chat data, certificates, and shared files.
+Back up the complete HomeServer-V1 runtime data directory while the server is stopped. Protect backups because they may contain account records, notes, chat data, certificates, and shared files.
 
 ## 5. Account administration
 

@@ -45,3 +45,11 @@ Thumbs.db
 *.bak
 *.before-*
 *.backup-*
+
+# Build output
+BuildOutput/
+
+# Rollback and historical folders
+Rollback-Quarantine/
+SourceCode-Before-Rollback/
+EXE Folder/

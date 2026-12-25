@@ -1,4 +1,4 @@
-﻿"""Create and manage the HomeServer V6 device issuing CA using Windows DPAPI."""
+"""Create and manage the HomeServer V1 device issuing CA using Windows DPAPI."""
 
 import ctypes
 import os

@@ -1,4 +1,4 @@
-# HomeServer V6 — User Guide
+# HomeServer V1 — User Guide
 
 ## 1. Connect to HomeServer
 

@@ -1,4 +1,4 @@
-﻿"""Issue, register, authorize, and revoke HomeServer V6 device certificates."""
+"""Issue, register, authorize, and revoke HomeServer V1 device certificates."""
 
 import hashlib
 from contextlib import closing

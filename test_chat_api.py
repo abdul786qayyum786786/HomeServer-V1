@@ -55,7 +55,7 @@ cookie = f"homeserver_session={session.value}"
 status, _, body = request(
     "/api/chat/messages",
     "POST",
-    {"message": "HomeServer V6 chat test"},
+    {"message": "HomeServer V1 chat test"},
     cookie,
 )
 print("\nSend status:", status)

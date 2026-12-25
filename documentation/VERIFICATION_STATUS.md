@@ -1,4 +1,4 @@
-# HomeServer V6 — Documentation Verification Status
+# HomeServer V1 — Documentation Verification Status
 
 Documentation date: 2026-12-25
 
@@ -19,7 +19,7 @@ The project owner reported successful source-mode operation and testing of:
 
 The database was observed at:
 
-`%LOCALAPPDATA%\HomeServer-V6\database\homeserver.db`
+`%LOCALAPPDATA%\HomeServer-V1\database\homeserver.db`
 
 ## Packaged application
 

@@ -1,11 +1,11 @@
-﻿import sqlite3
+import sqlite3
 from contextlib import closing
 
 from config import DATABASE_FILE, DATABASE_DIR
 
 
 def initialize_database():
-    """Initialize HomeServer V6 tables without deleting existing data."""
+    """Initialize HomeServer V1 tables without deleting existing data."""
 
     DATABASE_DIR.mkdir(parents=True, exist_ok=True)
 

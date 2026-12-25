@@ -1,4 +1,4 @@
-﻿
+
 import os
 import sys
 import threading
@@ -65,7 +65,7 @@ class HomeServerControlPanel:
 
         self.root = root
 
-        self.root.title("HomeServer V6 - Control Panel")
+        self.root.title("HomeServer V1 - Control Panel")
         self.root.geometry("900x760")
         self.root.minsize(820, 700)
         self.root.configure(bg=BACKGROUND)
@@ -301,7 +301,7 @@ class HomeServerControlPanel:
         self.info_labels = {}
 
         information = [
-            ("Service", "HomeServer V6"),
+            ("Service", "HomeServer V1"),
             ("Protocol", "HTTPS"),
             ("Port", "Automatic selection: 8000â€“8050"),
             ("Data location", str(config.DATA_DIR)),
@@ -341,7 +341,7 @@ class HomeServerControlPanel:
 
         tk.Label(
             self.root,
-            text="HomeServer V6 | Local Network Server",
+            text="HomeServer V1 | Local Network Server",
             bg=BACKGROUND,
             fg=MUTED,
             font=("Segoe UI", 8)
